@@ -419,10 +419,10 @@ def battle(player: Player):
             input("Press Enter to continue...")
 
     # Handle the final result.
-    if winner == enemy:
+    if winner == enemy.name:
         defeat(player)
 
-    elif winner == player:
+    elif winner == player.name:
         victory(player, enemy)
 
     # Pause before returning to town.
