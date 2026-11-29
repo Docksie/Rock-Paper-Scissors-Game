@@ -382,7 +382,7 @@ def battle(player: Player):
     )
 
     # Ask the player whether they want to fight or run.
-    fight_run_choice = input(FIGHT_RUN_MESSAGE)
+    fight_run_choice = fight_or_run(player, enemy)
 
     # Start by assuming that the fight is still going
     # and that there is no winner yet.
