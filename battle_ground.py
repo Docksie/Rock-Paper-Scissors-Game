@@ -147,24 +147,24 @@ def determine_rps_winner(
     # If both choices are the same, it is a draw.
     if player_rps_choice == enemy_rps_choice:
         print(f"You both chose {player_choice_text}")
-        return ...
+        return 3
 
     # Otherwise, check all three ways the player can win.
     elif (
         # Rock beats Scissors
-        (...)
+        (player_rps_choice == 1 and enemy_rps_choice == 3)
         or
         # Paper beats Rock
-        (...)
+        (player_rps_choice == 2 and enemy_rps_choice == 1)
         or
         # Scissors beat Paper
-        (...)
+        (player_rps_choice == 3 and enemy_rps_choice == 2)
     ):
         print(
             f"You win! {player_choice_text} "
             f"beats {enemy_choice_text}"
         )
-        return ...
+        return 1
 
     # If it was not a draw and the player did not win,
     # the enemy must have won.
@@ -173,7 +173,7 @@ def determine_rps_winner(
             f"You lose! {enemy_choice_text} "
             f"beats {player_choice_text}"
         )
-        return ...
+        return 2
 
 
 def handle_outcome(
@@ -207,37 +207,37 @@ def handle_outcome(
 
     # Outcome 1 means the player won the RPS round.
     # HINT: rps_outcome is an integer: 1 = player wins, 2 = enemy wins, 3 = draw.
-    if ...:
+    if rps_outcome == 1:
 
         # Generate damage using the player's damage range.
         dmg_amount = random.randint(
-            ...,
-            ...
+            player.min_damage,
+            player.max_damage
         )
 
         print(f"You deal {dmg_amount} damage to the enemy!")
 
         # Apply damage to the enemy.
         # HINT: Look at the Enemy methods in game_utils.py.
-        ...
+        enemy.take_damage(dmg_amount)
 
     # Outcome 2 means the enemy won the RPS round.
-    elif ...:
+    elif rps_outcome == 2:
 
         # Generate damage using the enemy's damage range.
         dmg_amount = random.randint(
-            ...,
-            ...
+            enemy.min_damage,
+            enemy.max_damage
         )
 
         print(f"You take {dmg_amount} damage!")
 
         # Apply damage to the player.
-        ...
+        player.take_damage(dmg_amount)
 
     # Outcome 3 is a draw, so no damage occurs.
-    elif ...:
-        pass
+    elif rps_outcome == 3:
+        print("No damage taken this round.")
 
 
 def rps(player: Player, enemy: Enemy) -> int:
@@ -271,28 +271,28 @@ def rps(player: Player, enemy: Enemy) -> int:
 
     # The player's input is currently a string.
     # Convert it to an integer.
-    player_rps_choice = int(player_rps_choice)
+    player_rps_choice_int = int(player_rps_choice)
 
     # Ask the Enemy object to generate its RPS choice.
     # HINT: Look at the Enemy methods in game_utils.py.
-    enemy_rps_choice = enemy.rps_choice
+    enemy_rps_choice = enemy.rps_choice()
 
     # Determine who won the round.
-    rps_outcome = ...
+    rps_outcome =  determine_rps_winner(player_rps_choice_int, enemy_rps_choice)
 
-    return ...
+    return rps_outcome
 
 
-def flee():
+def flee(player):
     """
     Display a message indicating that the player fled the battle
     and returned to town.
     """
 
-    print(...)
+    print(f"{player.name} flees from battle and returns to town.")
 
 
-def defeat():
+def defeat(player):
     """
     Handle the player losing the battle.
 
@@ -303,12 +303,12 @@ def defeat():
     4. End the program.
     """
 
-    print(...)
-    print(...)
+    print(f"{player.name}'s health has reached {player.health}.")
+    print(f"Game over, man. Game over...\n{player.name} has died.")
 
     # Pause before ending the program.
     # Hint: use an input() without assignment
-    ...
+    input("Press enter to continue...")
 
     # End the program.
     sys.exit()
@@ -332,15 +332,15 @@ def victory(player: Player, enemy: Enemy):
     print()
 
     # Display the defeated enemy's name.
-    print(...)
+    print(f"{player.name} has defeated {enemy.name}")
 
     # Generate a random reward from 5 through 10 gold.
-    gold = ...
+    gold = random.randint(5, 10)
 
-    print(...)
+    print(f"{player.name} has won {gold} gold.")
 
     # Add the reward to the player's money.
-    player.money += ...
+    player.money += gold
 
 
 #######################################################
@@ -375,14 +375,14 @@ def battle(player: Player):
 
     # Create the enemy for this battle.
     enemy = Enemy(
-        name=...,
-        health=...,
-        min_damage=...,
-        max_damage=...
+        name= "Clarg'ar",
+        health= 6,
+        min_damage= 1,
+        max_damage= 3
     )
 
     # Ask the player whether they want to fight or run.
-    fight_run_choice = ...
+    fight_run_choice = input(FIGHT_RUN_MESSAGE)
 
     # Start by assuming that the fight is still going
     # and that there is no winner yet.
@@ -393,37 +393,37 @@ def battle(player: Player):
     while not fights_over:
 
         # Choice "1" means fight.
-        if ...:
+        if fight_run_choice == "1":
 
             # Play one RPS round.
-            rps_outcome = ...
+            rps_outcome = rps(player, enemy)
 
             # Apply damage based on the outcome.
-            ...
+            handle_outcome(rps_outcome, player, enemy)
 
         # Choice "2" means run.
-        elif ...:
+        elif fight_run_choice == "2":
 
             # Display the flee message.
-            ...
+            flee(player)
 
             # End the battle loop.
-            fights_over = ...
+            fights_over = True
             break
 
         # Check whether either character has reached zero health.
-        fights_over, winner = ...
+        fights_over, winner = check_if_win_or_dead(player, enemy)
 
         # Pause between rounds if the battle is still going.
         if not fights_over:
             input("Press Enter to continue...")
 
     # Handle the final result.
-    if winner == ...:
-        ...
+    if winner == enemy:
+        defeat(player)
 
-    elif winner == ...:
-        ...
+    elif winner == player:
+        victory(player, enemy)
 
     # Pause before returning to town.
     input("Press Enter to continue...")
