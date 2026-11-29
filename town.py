@@ -100,7 +100,7 @@ def chose_what_to_do(player: Player) -> str:
     """
 
     # First, display the player's stats and inventory.
-    ...
+    display_stats(player)
 
     # MAIN_SCREEN contains the placeholder:
     # ~PLAYERNAME~
