@@ -1,0 +1,20 @@
+name = "rps-dungeon-narrator"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# The API key is NOT stored here. Set it once with:
+#   npx wrangler secret put ANTHROPIC_API_KEY
+
+[vars]
+# Which Claude model writes the narration. "claude-haiku-5-5" is much cheaper
+# and faster if cost matters more than prose quality.
+MODEL = "claude-opus-5-5"
+
+# At most 20 narration requests per minute from one IP address.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 20
+  period = 60

@@ -16,6 +16,7 @@ from text import (
     RPS_REPEAT_MESSAGE,
 )
 from constants import RPS_MAP
+from narrator import narrate
 
 
 #######################################################
@@ -215,6 +216,20 @@ def handle_outcome(
             player.max_damage
         )
 
+        # Some enemies resist or are weak to certain throws.
+        # The player's most recent throw is the last item in rps_history.
+        if player.rps_history:
+            player_throw = player.rps_history[-1]
+            multiplier = enemy.damage_multiplier(player_throw)
+
+            if multiplier < 1:
+                print(f"{enemy.name} resists {RPS_MAP[player_throw]}!")
+            elif multiplier > 1:
+                print(f"{enemy.name} is weak to {RPS_MAP[player_throw]}!")
+
+            # int() drops any fraction, so half of 9 damage is 4.
+            dmg_amount = int(dmg_amount * multiplier)
+
         print(f"You deal {dmg_amount} damage to the enemy!")
 
         # Apply damage to the enemy.
@@ -275,7 +290,12 @@ def rps(player: Player, enemy: Enemy) -> int:
 
     # Ask the Enemy object to generate its RPS choice.
     # HINT: Look at the Enemy methods in game_utils.py.
-    enemy_rps_choice = enemy.rps_choice()
+    # The enemy chooses BEFORE this throw is recorded, so the final boss
+    # can study the player's past throws but cannot see the current one.
+    enemy_rps_choice = enemy.rps_choice(player)
+
+    # Remember this throw.
+    player.rps_history.append(player_rps_choice_int)
 
     # Determine who won the round.
     rps_outcome =  determine_rps_winner(player_rps_choice_int, enemy_rps_choice)
@@ -320,7 +340,8 @@ def victory(player: Player, enemy: Enemy):
 
     The function should:
     1. Display a message identifying the defeated enemy.
-    2. Generate a random gold reward from 5 through 10.
+    2. Generate a random gold reward from the enemy's minimum
+       gold through its maximum gold.
     3. Display the amount of gold earned.
     4. Add the gold reward to the player's money.
 
@@ -334,8 +355,8 @@ def victory(player: Player, enemy: Enemy):
     # Display the defeated enemy's name.
     print(f"{player.name} has defeated {enemy.name}")
 
-    # Generate a random reward from 5 through 10 gold.
-    gold = random.randint(5, 10)
+    # Generate a random reward using the enemy's gold range.
+    gold = random.randint(enemy.min_gold, enemy.max_gold)
 
     print(f"{player.name} has won {gold} gold.")
 
@@ -344,86 +365,122 @@ def victory(player: Player, enemy: Enemy):
 
 
 #######################################################
-# MAIN FUNCTION
+# MAIN FUNCTIONS
 #######################################################
 
-def battle(player: Player):
+def fight(player: Player, enemy: Enemy, floor: int = None) -> str:
     """
-    Run one complete battle encounter.
+    Run one complete fight against the given enemy.
+
+    The narrator describes the big moments of the fight: the enemy
+    appearing, and the player winning, dying, or running away.
+    Individual Rock-Paper-Scissors rounds are not narrated.
 
     The function should:
-    1. Create an Enemy named "Clarg'ar" with:
-       - 6 health
-       - minimum damage of 1
-       - maximum damage of 3
+    1. Display the enemy's ASCII art, if it has any, and narrate
+       the enemy appearing.
     2. Ask the player once whether they want to fight or run.
     3. If the player runs:
        - call flee()
-       - end the battle
+       - end the fight
     4. If the player fights:
        - repeatedly play Rock-Paper-Scissors rounds
        - apply the result of each round
-       - check whether the player or enemy has been defeated
-    5. If the player chooses to fight, continue until either the player or enemy has health of 0 or less.
-    6. If the player is defeated, call defeat().
-    7. If the enemy is defeated, call victory().
-    8. Pause before returning to the town.
+       - continue until either the player or enemy has
+         health of 0 or less
+    5. If the player is defeated, call defeat(), which ends the game.
+    6. If the enemy is defeated, call victory().
 
     Args:
         player: The Player object representing the current player.
+        enemy: The Enemy object the player is facing.
+        floor: The dungeon floor the fight is on. It is only used
+            by the narrator, so it can be left out.
+
+    Returns:
+        "won" if the player defeated the enemy.
+        "fled" if the player ran away.
     """
 
-    # Create the enemy for this battle.
-    enemy = Enemy(
-        name= "Clarg'ar",
-        health= 6,
-        min_damage= 1,
-        max_damage= 3
-    )
+    # Show the enemy's art, if it has any.
+    if enemy.art:
+        print(enemy.art)
+
+    # The final boss gets its own, more dramatic, narration.
+    if enemy.is_boss:
+        encounter_event = "boss_encounter"
+        victory_event = "boss_victory"
+    else:
+        encounter_event = "encounter"
+        victory_event = "victory"
+
+    # Narrate the enemy appearing.
+    print(narrate(encounter_event, player=player, enemy=enemy, floor=floor))
+    print()
 
     # Ask the player whether they want to fight or run.
     fight_run_choice = fight_or_run(player, enemy)
 
+    # Choice "2" means run.
+    if fight_run_choice == "2":
+        print(narrate("flee", player=player, enemy=enemy, floor=floor))
+        flee(player)
+        input("Press Enter to continue...")
+        return "fled"
+
+    # Choice "1" means fight.
     # Start by assuming that the fight is still going
     # and that there is no winner yet.
     fights_over = False
     winner = ""
 
-    # Continue until the battle ends.
+    # Continue until the fight ends.
     while not fights_over:
 
-        # Choice "1" means fight.
-        if fight_run_choice == "1":
+        # Play one RPS round.
+        rps_outcome = rps(player, enemy)
 
-            # Play one RPS round.
-            rps_outcome = rps(player, enemy)
-
-            # Apply damage based on the outcome.
-            handle_outcome(rps_outcome, player, enemy)
-
-        # Choice "2" means run.
-        elif fight_run_choice == "2":
-
-            # Display the flee message.
-            flee(player)
-
-            # End the battle loop.
-            fights_over = True
-            break
+        # Apply damage based on the outcome.
+        handle_outcome(rps_outcome, player, enemy)
 
         # Check whether either character has reached zero health.
         fights_over, winner = check_if_win_or_dead(player, enemy)
 
-        # Pause between rounds if the battle is still going.
+        # Pause between rounds if the fight is still going.
         if not fights_over:
             input("Press Enter to continue...")
 
-    # Handle the final result.
+    # If the enemy won, the game ends here.
     if winner == enemy.name:
+        print()
+        print(narrate("defeat", player=player, enemy=enemy, floor=floor))
         defeat(player)
 
-    elif winner == player.name:
-        victory(player, enemy)
+    # Otherwise the player won.
+    print()
+    print(narrate(victory_event, player=player, enemy=enemy, floor=floor))
+    victory(player, enemy)
 
-    # Pause before returning to town.
+    # Pause before moving on.
     input("Press Enter to continue...")
+    return "won"
+
+
+def battle(player: Player):
+    """
+    Send the player into the dungeon.
+
+    game.py calls this function when the player chooses the dungeon
+    from the town menu. The dungeon itself lives in dungeon.py.
+
+    Args:
+        player: The Player object representing the current player.
+    """
+
+    # This import is inside the function on purpose.
+    # dungeon.py imports fight() from this file, so importing dungeon
+    # at the top of this file would make the two files import each
+    # other in a circle and crash when the game starts.
+    from dungeon import explore_dungeon
+
+    explore_dungeon(player)

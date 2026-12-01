@@ -1,0 +1,4 @@
+# Narrator server: installed packages and local secrets
+node_modules/
+.wrangler/
+.dev.vars

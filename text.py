@@ -77,7 +77,7 @@ GAME OVER
 MAIN_SCREEN = """\
 ~PLAYERNAME~, what would you like to do?
 Enter "1" for shopping
-Enter "2" for fighting
+Enter "2" for the dungeon
 Enter "3" for sleep
 Or type "exit" if you are done with this nonsense!
 
@@ -93,10 +93,51 @@ VALID_MAIN_CHOICES = [
 MAIN_REPEAT_MESSAGE = """\
 Sorry, please enter a valid option.
 Enter "1" for shopping
-Enter "2" for fighting
+Enter "2" for the dungeon
 Enter "3" for sleep
 Or type "exit" if you are done with this nonsense!
 
+"""
+
+###############################################
+# DUNGEON
+###############################################
+
+DUNGEON_ENTER_MESSAGE = """\
+You leave the town behind and descend into the dungeon.
+"""
+
+DUNGEON_FLOOR_MESSAGE = """\
+========== FLOOR ~FLOOR~ of ~TOTAL~ ==========
+"""
+
+DUNGEON_CHOICE_MESSAGE = """\
+The way down to floor ~NEXTFLOOR~ lies open.
+You have ~HEALTH~ points of health.
+What will you do?
+Enter "1" to delve deeper
+Enter "2" to return to town
+
+"""
+
+VALID_DUNGEON_CHOICES = [
+    "1",
+    "2",
+]
+
+DUNGEON_REPEAT_MESSAGE = """\
+Sorry, please enter either "1" or "2".
+Enter "1" to delve deeper
+Enter "2" to return to town
+
+"""
+
+DUNGEON_RETURN_MESSAGE = """\
+~PLAYERNAME~ climbs back up the stairs and returns to town.
+"""
+
+DUNGEON_CLEARED_MESSAGE = """\
+~PLAYERNAME~ has cleared every floor of the dungeon!
 """
 
 ###############################################

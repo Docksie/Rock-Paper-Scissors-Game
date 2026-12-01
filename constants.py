@@ -29,3 +29,6 @@ SCISSORS_PRICE = 5
 SCISSORS_MAX_DAMAGE_BONUS = 5
 
 CROWN_PRICE = 30
+
+# How many floors the dungeon has. The final boss waits on the last one.
+DUNGEON_FLOORS = 6
