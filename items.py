@@ -31,5 +31,26 @@ def use_potion(player: Player):
 
     print("You used a Health Potion!")
     print(f"Your health is now {player.health}.")
+    return True
 
+
+def use_revival_feather(player: Player):
+    """Revive a defeated player using a Revival Feather."""
+
+    # Check whether the player owns a feather.
+    if not player.has_revival_feather:
+        return False
+
+    # Check whether the player is still alive.
+    if player.health > 0:
+        return False
+
+    # Restore half of the player's maximum health.
+    player.health = max(1, player.max_health // 2)
+
+    # Consume the Revival Feather.
+    player.has_revival_feather = False
+
+    print("Your Revival Feather brought you back to life!")
+    print(f"Your health is now {player.health}.")
     return True
