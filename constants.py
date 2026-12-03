@@ -28,6 +28,14 @@ PAPER_MAX_HEALTH_BONUS = 20
 SCISSORS_PRICE = 5
 SCISSORS_MAX_DAMAGE_BONUS = 5
 
+# Health Potion
+POTION_PRICE = 3
+POTION_HEAL_AMOUNT = 10
+MAX_POTIONS = 3
+
+# Revival Feather
+REVIVAL_FEATHER_PRICE = 15
+
 CROWN_PRICE = 30
 
 # How many floors the dungeon has. The final boss waits on the last one.

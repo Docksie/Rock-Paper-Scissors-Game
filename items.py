@@ -1,6 +1,5 @@
 from game_utils import Player
-
-POTION_HEAL_AMOUNT = 10
+from constants import POTION_HEAL_AMOUNT
 
 def use_potion(player: Player):
     """Use one potion to restore the player's health."""
