@@ -4,6 +4,8 @@ from constants import (
     PAPER_PRICE,
     SCISSORS_PRICE,
     CROWN_PRICE,
+    POTION_PRICE, 
+    REVIVAL_FEATHER_PRICE,
 )
 
 ###############################################
@@ -223,9 +225,10 @@ What would you like to buy?
 Enter "1" for Weighted Rock             - {ROCK_PRICE} gold
 Enter "2" for Paper Armor               - {PAPER_PRICE} gold
 Enter "3" for Sharpened Scissors        - {SCISSORS_PRICE} gold
-Enter "4" for Crown of the Three Hands  - {CROWN_PRICE} gold
+Enter "4" for Health Potion             - {POTION_PRICE} gold
+Enter "5" for Revival Feather           - {REVIVAL_FEATHER_PRICE} gold
 
-Enter "5" to leave the shop
+Enter "6" to leave the shop
 
 """
 
@@ -235,6 +238,7 @@ VALID_STORE_CHOICES = [
     "3",
     "4",
     "5",
+    "6",
 ]
 
 STORE_REPEAT_MESSAGE = """\
@@ -243,7 +247,8 @@ Sorry, please enter a valid option.
 Enter "1" for Weighted Rock
 Enter "2" for Paper Armor
 Enter "3" for Sharpened Scissors
-Enter "4" for Crown of the Three Hands
-Enter "5" to leave the shop
+Enter "4" for Health Potion
+Enter "5" for Revival Feather
+Enter "6" to leave the shop
 
 """
