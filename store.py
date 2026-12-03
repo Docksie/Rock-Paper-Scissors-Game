@@ -17,9 +17,10 @@ from constants import (
     PAPER_MAX_HEALTH_BONUS,
     SCISSORS_PRICE,
     SCISSORS_MAX_DAMAGE_BONUS,
-    CROWN_PRICE,
+    POTION_PRICE,
+    REVIVAL_FEATHER_PRICE,
+    MAX_POTIONS,
 )
-
 
 def shop(player: Player):
     """
@@ -31,7 +32,7 @@ def shop(player: Player):
        Invalid choices must not change the player's gold,
        inventory, health, or damage.
     3. Process the selected purchase or leave action.
-    4. Repeat the menu until the player leaves or purchases the crown.
+    4. Repeat the menu until the player chooses to leave the store.
 
     The store contains the following items:
 
@@ -54,39 +55,54 @@ def shop(player: Player):
         - Set player.has_sharpened_scissors to True.
         - Increase maximum damage by SCISSORS_MAX_DAMAGE_BONUS.
 
-    Choice "4": Crown of the Three Hands
-        - Costs CROWN_PRICE gold.
-        - Can only be purchased once.
-        - Set player.has_crown to True.
-        - Immediately leave the store after a successful purchase.
-          The main game handles displaying the win message.
+    Choice "4": Health Potion
+        - Costs POTION_PRICE gold.
+        - Can be purchased multiple times up to MAX_POTIONS.
+        - Increase player.potions by one.
+        - Leave current health unchanged upon purchase.
+        - Restores POTION_HEAL_AMOUNT health when used.
+        - Cannot be purchased if the potion limit is reached.
+
+    Choice "5": Revival Feather
+        - Costs REVIVAL_FEATHER_PRICE gold.
+        - The player can only carry one at a time.
+        - Set player.has_revival_feather to True.
+        - Revives a defeated player with half of their maximum
+          health, rounded down, with a minimum of 1 health.
+        - The feather is consumed upon successful revival.
+        - Cannot be purchased if the player already owns one.
 
     For each purchase attempt:
-        - Check whether the player already owns the item first.
-        - If already owned, display an appropriate message.
+        - Check whether the player already owns the item or
+          has reached its inventory limit first.
+        - If already owned or the inventory limit is reached,
+          display an appropriate message.
         - Otherwise, check whether the player has at least the price.
           A player with exactly the required gold can buy the item.
         - If affordable, subtract the price exactly once and apply
-          the item's ownership flag and bonus, when applicable.
+          the item's ownership flag, inventory update, or bonus,
+          when applicable.
         - Display a message confirming a successful purchase.
         - If unaffordable, display an insufficient-gold message.
         - Rejected purchases must leave all player attributes unchanged.
 
-    Choice "5": Leave
+    Choice "6": Leave
         - Display a departure message.
         - Leave all player attributes unchanged.
         - Exit the store and return to the main game.
 
     Pause for Enter after each purchase attempt while the player
     remains in the store, including unsuccessful attempts.
-    Do not pause when leaving or successfully purchasing the crown.
+    Do not pause when leaving the store.
+
+    The Crown of the Three Hands is no longer available for
+    purchase. It is awarded upon defeating the final dungeon boss.
 
     Args:
         player: The Player object representing the current player.
     """
 
-    # Keep displaying the store until the player chooses to leave
-    # or purchases the crown.
+    # Keep displaying the store until the player chooses to leave.
     still_shopping = True
 
     while still_shopping:
@@ -187,40 +203,56 @@ def shop(player: Player):
                 print("You do not have enough gold.")
 
         # ----------------------------------------------------
-        # CHOICE 4: CROWN OF THE THREE HANDS
+        # CHOICE 4: HEALTH POTION
         # ----------------------------------------------------
         elif player_store_choice == "4":
 
-            # Check whether the player already owns the crown.
-            if player.has_crown:
-                print("You already have the Crown of the Three Hands!")
+            # Check whether the player has reached the potion limit.
+            if player.potions >= MAX_POTIONS:
+                print("You cannot carry" \
+                " any more potions.")
 
             # Otherwise, check whether the player can afford it.
-            elif player.money >= CROWN_PRICE:
+            elif player.money >= POTION_PRICE:
 
-                # Pay for the crown.
-                player.pay_gold(CROWN_PRICE)
+                # Pay for the health potion.
+                player.pay_gold(POTION_PRICE)
 
-                # The crown is the game's win condition.
-                player.has_crown = True
+                # Add one potion to the player's inventory.
+                player.potions += 1
 
-                print("You bought the Crown of the Three Hands!")
-                print(
-                    "You now possess the legendary prize of "
-                    "Rock, Paper, Scissors!"
-                )
-
-                # Leave the store immediately after purchasing it.
-                # We do this because it is the win condition of our game.
-                still_shopping = False
+                print("You purchased a Health Potion!")
 
             else:
                 print("You do not have enough gold.")
 
         # ----------------------------------------------------
-        # CHOICE 5: LEAVE
+        # CHOICE 5: REVIVAL FEATHER
         # ----------------------------------------------------
         elif player_store_choice == "5":
+
+            # Check whether the player already owns a revival feather.
+            if player.has_revival_feather:
+                print("You already own a Revival Feather.")
+
+            # Otherwise, check whether the player can afford it.
+            elif player.money >= REVIVAL_FEATHER_PRICE:
+
+                # Pay for the revival feather.
+                player.pay_gold(REVIVAL_FEATHER_PRICE)
+
+                # Add the revival feather to the player's inventory.
+                player.has_revival_feather = True
+
+                print("You purchased a Revival Feather!")
+
+            else:
+                print("You do not have enough gold.")
+
+        # ----------------------------------------------------
+        # CHOICE 6: LEAVE
+        # ----------------------------------------------------
+        elif player_store_choice == "6":
             print("You leave the shop.")
             still_shopping = False
 
