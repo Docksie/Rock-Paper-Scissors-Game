@@ -17,6 +17,7 @@
 from game_utils import Player, Enemy
 from battle_ground import fight
 from constants import DUNGEON_FLOORS
+from enemies import create_enemy_for_floor
 from narrator import narrate
 from text import (
     DUNGEON_ENTER_MESSAGE,
@@ -54,13 +55,8 @@ def create_enemy(floor: int) -> Enemy:
             is_boss=True
         )
 
-    # Deeper floors have tougher enemies.
-    return Enemy(
-        name="Dungeon Dweller",
-        health=4 + (2 * floor),
-        min_damage=1,
-        max_damage=2 + floor
-    )
+    # Every other floor gets a random enemy from enemies.py
+    return create_enemy_for_floor(floor)
 
 
 def delve_or_return(player: Player, floor: int) -> str:
