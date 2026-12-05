@@ -26,6 +26,29 @@ Spaces, numbers, and punctuation are not allowed.
 """
 
 ###############################################
+# LOAD GAME
+###############################################
+
+LOAD_GAME_MESSAGE = """\
+A saved game was found.
+Enter "1" to continue your saved game
+Enter "2" to start a new game
+
+"""
+
+VALID_LOAD_CHOICES = [
+    "1",
+    "2",
+]
+
+LOAD_GAME_REPEAT_MESSAGE = """\
+Sorry, please enter either "1" or "2".
+Enter "1" to continue your saved game
+Enter "2" to start a new game
+
+"""
+
+###############################################
 # WIZARD
 ###############################################
 
@@ -81,6 +104,7 @@ MAIN_SCREEN = """\
 Enter "1" for shopping
 Enter "2" for the dungeon
 Enter "3" for sleep
+Enter "4" to save your game
 Or type "exit" if you are done with this nonsense!
 
 """
@@ -89,14 +113,20 @@ VALID_MAIN_CHOICES = [
     "1",
     "2",
     "3",
+    "4",
     "exit",
 ]
+
+# The choice that saves the game. town.py handles it and asks again,
+# so game.py never sees it.
+SAVE_CHOICE = "4"
 
 MAIN_REPEAT_MESSAGE = """\
 Sorry, please enter a valid option.
 Enter "1" for shopping
 Enter "2" for the dungeon
 Enter "3" for sleep
+Enter "4" to save your game
 Or type "exit" if you are done with this nonsense!
 
 """
@@ -185,6 +215,26 @@ VALID_RPS_CHOICES = [
 
 RPS_REPEAT_MESSAGE = """\
 Sorry, please enter either "1", "2", or "3".
+
+"""
+
+# Shown instead of RPS_MESSAGE when the player is carrying potions.
+# ~HEALTH~, ~MAXHEALTH~, and ~POTIONS~ are replaced in battle_ground.py.
+RPS_POTION_MESSAGE = """\
+You stand your ground and fight!
+You have ~HEALTH~ of ~MAXHEALTH~ health.
+Enter "1" for Rock
+Enter "2" for Paper
+Enter "3" for Scissors
+Enter "4" to drink a Health Potion (you have ~POTIONS~)
+
+"""
+
+# The choice that drinks a potion instead of throwing.
+POTION_CHOICE = "4"
+
+RPS_POTION_REPEAT_MESSAGE = """\
+Sorry, please enter either "1", "2", "3", or "4".
 
 """
 

@@ -7,10 +7,12 @@
 from text import (
     MAIN_SCREEN,
     VALID_MAIN_CHOICES,
-    MAIN_REPEAT_MESSAGE
+    MAIN_REPEAT_MESSAGE,
+    SAVE_CHOICE,
 )
 
 from game_utils import Player
+from save import save_game
 
 
 def display_stats(player: Player):
@@ -33,6 +35,8 @@ def display_stats(player: Player):
     - Paper Armor
     - Sharpened Scissors
     - Crown of the Three Hands
+    - Health Potions (with how many)
+    - Revival Feather
 
     After displaying the player's information, pause until the
     player presses Enter.
@@ -44,7 +48,7 @@ def display_stats(player: Player):
     # Display the player's current stats.
     # HINT: Look at the attributes available in the Player class.
     print(f"Money:      {player.money}")
-    print(f"Health:     {player.health}")
+    print(f"Health:     {player.health} / {player.max_health}")
     print(f"Min Damage: {player.min_damage}")
     print(f"Max Damage: {player.max_damage}")
 
@@ -52,8 +56,21 @@ def display_stats(player: Player):
     #
     # HINT:
     # Use "or" to check the player's item attributes.
-    if (player.has_crown or player.has_paper_armor or player.has_sharpened_scissors or player.has_weighted_rock):
+    if (
+        player.has_crown
+        or player.has_paper_armor
+        or player.has_sharpened_scissors
+        or player.has_weighted_rock
+        or player.has_revival_feather
+        or player.potions > 0
+    ):
         print("\nINVENTORY:")
+
+        if player.potions > 0:
+            print(f"- Health Potion x{player.potions}")
+
+        if player.has_revival_feather:
+            print("- Revival Feather")
 
         # Check each item separately.
         # If the player owns it, display its name.
@@ -86,7 +103,9 @@ def chose_what_to_do(player: Player) -> str:
     4. Ask the player to choose an action.
     5. Validate the player's choice.
     6. Continue asking until a valid choice is entered.
-    7. Return the valid choice.
+    7. If the player chooses to save ("4"), save the game and
+       show the menu again.
+    8. Return the valid choice.
 
     Args:
         player: The Player object representing the current player.
@@ -111,12 +130,23 @@ def chose_what_to_do(player: Player) -> str:
     # my_string.replace("old text", "new text")
     main_message = MAIN_SCREEN.replace("~PLAYERNAME~", player.name)
 
-    # Display the menu and get the player's choice.
-    game_state = input(main_message)
+    # Keep asking until the player picks something other than saving.
+    while True:
 
-    # Validate the player's choice.
-    while game_state not in VALID_MAIN_CHOICES:
-        game_state = input(MAIN_REPEAT_MESSAGE)
+        # Display the menu and get the player's choice.
+        game_state = input(main_message)
+
+        # Validate the player's choice.
+        while game_state not in VALID_MAIN_CHOICES:
+            game_state = input(MAIN_REPEAT_MESSAGE)
+
+        # Saving is handled here so game.py does not need to change.
+        # After saving, show the menu again.
+        if game_state == SAVE_CHOICE:
+            save_game(player)
+            input("Press Enter to continue...")
+        else:
+            break
 
     # Return the validated choice to game.py.
     return game_state

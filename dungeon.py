@@ -8,7 +8,7 @@
 # return to town. The trip ends when the player:
 #   - returns to town,
 #   - runs from a fight,
-#   - clears the last floor, or
+#   - beats the final boss on the last floor (and wins the crown), or
 #   - dies (the fight ends the game).
 #
 # Health is NOT restored between floors, so going deeper is a risk.
@@ -18,6 +18,7 @@ from game_utils import Player, Enemy
 from battle_ground import fight
 from constants import DUNGEON_FLOORS
 from enemies import create_enemy_for_floor
+from boss import create_boss
 from narrator import narrate
 from text import (
     DUNGEON_ENTER_MESSAGE,
@@ -34,9 +35,11 @@ def create_enemy(floor: int) -> Enemy:
     """
     Create the enemy the player meets on a floor.
 
-    PLACEHOLDER: every floor has the same kind of enemy, which gets
-    stronger on deeper floors. This will be replaced by the real
-    enemy roster (enemies.py) and the final boss (boss.py).
+    Floors before the last get a random enemy from the roster in
+    enemies.py, which comes with its own art and loot.
+
+    The last floor has the final boss from boss.py, which studies
+    the player's past throws.
 
     Args:
         floor: The floor number, starting at 1.
@@ -47,13 +50,7 @@ def create_enemy(floor: int) -> Enemy:
 
     # The last floor belongs to the final boss.
     if floor == DUNGEON_FLOORS:
-        return Enemy(
-            name="Final Boss",
-            health=20,
-            min_damage=2,
-            max_damage=6,
-            is_boss=True
-        )
+        return create_boss()
 
     # Every other floor gets a random enemy from enemies.py
     return create_enemy_for_floor(floor)
@@ -131,11 +128,12 @@ def explore_dungeon(player: Player):
         if result == "fled":
             return
 
-        # Winning on the last floor means the dungeon is cleared.
-        # TODO: award the Crown of the Three Hands here once the
-        # final boss is in place.
+        # Winning on the last floor means the final boss is beaten.
+        # The player earns the Crown of the Three Hands, which makes
+        # the loop in game.py end and show the "you win" screen.
         if floor == DUNGEON_FLOORS:
             print(DUNGEON_CLEARED_MESSAGE.replace("~PLAYERNAME~", player.name))
+            player.has_crown = True
             input("Press Enter to continue...")
             return
 

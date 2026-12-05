@@ -4,12 +4,17 @@
 # Do not change the provided function names or parameters.
 # ============================================================
 
+import os
 import sys
 import random
 
 from game_utils import Player
+from save import SAVE_FILE, load_game
 
 from text import (
+    LOAD_GAME_MESSAGE,
+    VALID_LOAD_CHOICES,
+    LOAD_GAME_REPEAT_MESSAGE,
     GREETING_MESSAGE,
     GREETING_REPEAT,
     WIZARD_STATS_MESSAGE,
@@ -115,10 +120,10 @@ def display_stats(stats: dict[str, int]):
 
     print(WIZARD_STATS_MESSAGE)
 
-    print(f"Money: {stats["money"]}")
-    print(f"HP: {stats["health"]}")
-    print(f"Min DMG: {stats["min_damage"]}")
-    print(f"Max DMG: {stats["max_damage"]}")
+    print(f"Money: {stats['money']}")
+    print(f"HP: {stats['health']}")
+    print(f"Min DMG: {stats['min_damage']}")
+    print(f"Max DMG: {stats['max_damage']}")
 
 
 def wizard_reroll(player_name: str) -> dict[str, int]:
@@ -196,6 +201,8 @@ def initialize_player() -> Player:
     Create and return the player's Player object.
 
     The function should:
+    0. If a saved game exists, ask whether to continue it. If the
+       player continues, return the saved Player and skip the rest.
     1. Ask the player to enter a name.
     2. Validate the name using check_name_validity().
     3. Continue asking until a valid name is entered.
@@ -209,6 +216,23 @@ def initialize_player() -> Player:
         A Player object containing the player's name and
         starting statistics.
     """
+
+    # If a saved game exists, offer to continue it.
+    if os.path.exists(SAVE_FILE):
+        load_choice = input(LOAD_GAME_MESSAGE)
+
+        # Validate the player's choice.
+        while load_choice not in VALID_LOAD_CHOICES:
+            load_choice = input(LOAD_GAME_REPEAT_MESSAGE)
+
+        # Choice "1" means continue the saved game.
+        if load_choice == "1":
+            saved_player = load_game()
+
+            # load_game() returns None if the save file could not be
+            # read. In that case, fall through and start a new game.
+            if saved_player is not None:
+                return saved_player
 
     # Ask for the player's name.
     player_name = input(GREETING_MESSAGE)

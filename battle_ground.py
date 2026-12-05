@@ -14,9 +14,13 @@ from text import (
     RPS_MESSAGE,
     VALID_RPS_CHOICES,
     RPS_REPEAT_MESSAGE,
+    RPS_POTION_MESSAGE,
+    POTION_CHOICE,
+    RPS_POTION_REPEAT_MESSAGE,
 )
 from constants import RPS_MAP
 from enemies import award_loot
+from items import use_potion, use_revival_feather
 from narrator import narrate
 
 
@@ -55,14 +59,14 @@ def check_if_win_or_dead(
     # HINT: look at what attributes the enemy has
     if enemy.health < 1:
         fights_over = True
-        winner = player.name
+        winner = "player"
 
     # Otherwise, if the player has no health left,
     # the enemy won.
     # HINT: look at what attributes the player has
     elif player.health < 1:
         fights_over = True
-        winner = enemy.name
+        winner = "enemy"
 
     # Return BOTH values as a tuple.
     return fights_over, winner
@@ -256,12 +260,66 @@ def handle_outcome(
         print("No damage taken this round.")
 
 
+def choose_throw(player: Player) -> int:
+    """
+    Ask the player for their throw, letting them drink potions first.
+
+    A player who is carrying potions gets a fourth choice: drink a
+    Health Potion. Drinking does not use up the round, so afterward
+    the player is asked again. The enemy does not get a free hit.
+
+    A player with no potions sees the normal three choices.
+
+    Args:
+        player: The Player object representing the current player.
+
+    Returns:
+        The player's throw as an integer:
+        1 = Rock, 2 = Paper, 3 = Scissors.
+    """
+
+    # Keep asking until the player picks Rock, Paper, or Scissors.
+    while True:
+
+        if player.potions > 0:
+            # Show the menu that includes the potion choice.
+            message = RPS_POTION_MESSAGE
+            message = message.replace("~HEALTH~", str(player.health))
+            message = message.replace("~MAXHEALTH~", str(player.max_health))
+            message = message.replace("~POTIONS~", str(player.potions))
+            valid_choices = VALID_RPS_CHOICES + [POTION_CHOICE]
+            repeat_message = RPS_POTION_REPEAT_MESSAGE
+        else:
+            message = RPS_MESSAGE
+            valid_choices = VALID_RPS_CHOICES
+            repeat_message = RPS_REPEAT_MESSAGE
+
+        choice = input(message)
+
+        # Validate the player's choice.
+        while choice not in valid_choices:
+            choice = input(repeat_message)
+
+        # Drinking a potion is not a throw, so go around again.
+        # use_potion() prints what happened, including when the
+        # potion could not be used because health is already full.
+        if choice == POTION_CHOICE:
+            use_potion(player)
+            print()
+            continue
+
+        # The player's input is currently a string.
+        # Convert it to an integer.
+        return int(choice)
+
+
 def rps(player: Player, enemy: Enemy) -> int:
     """
     Run one Rock-Paper-Scissors round.
 
     The function should:
-    1. Ask the player to choose Rock, Paper, or Scissors.
+    1. Ask the player to choose Rock, Paper, or Scissors
+       (they may drink Health Potions first).
     2. Validate the player's choice.
     3. Convert the player's valid choice to an integer.
     4. Generate the enemy's choice.
@@ -279,15 +337,9 @@ def rps(player: Player, enemy: Enemy) -> int:
     """
 
     # Ask the player to choose Rock, Paper, or Scissors.
-    player_rps_choice = input(RPS_MESSAGE)
-
-    # Validate the player's choice.
-    while player_rps_choice not in VALID_RPS_CHOICES:
-        player_rps_choice = input(RPS_REPEAT_MESSAGE)
-
-    # The player's input is currently a string.
-    # Convert it to an integer.
-    player_rps_choice_int = int(player_rps_choice)
+    # choose_throw() validates the choice, converts it to an integer,
+    # and lets the player drink a Health Potion before throwing.
+    player_rps_choice_int = choose_throw(player)
 
     # Ask the Enemy object to generate its RPS choice.
     # HINT: Look at the Enemy methods in game_utils.py.
@@ -446,6 +498,13 @@ def fight(player: Player, enemy: Enemy, floor: int = None) -> str:
         # Apply damage based on the outcome.
         handle_outcome(rps_outcome, player, enemy)
 
+        # A fallen player who owns a Revival Feather is brought back
+        # with half of their max health, and the fight goes on.
+        # use_revival_feather() does nothing if the player is still
+        # alive or has no feather, and the feather is used up.
+        if player.health < 1:
+            use_revival_feather(player)
+
         # Check whether either character has reached zero health.
         fights_over, winner = check_if_win_or_dead(player, enemy)
 
@@ -454,7 +513,7 @@ def fight(player: Player, enemy: Enemy, floor: int = None) -> str:
             input("Press Enter to continue...")
 
     # If the enemy won, the game ends here.
-    if winner == enemy.name:
+    if winner == "enemy":
         print()
         print(narrate("defeat", player=player, enemy=enemy, floor=floor))
         defeat(player)

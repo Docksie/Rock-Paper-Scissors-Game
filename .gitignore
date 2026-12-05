@@ -1,3 +1,7 @@
+# Python cache and local save files
+__pycache__/
+savegame.json
+
 # Narrator server: installed packages and local secrets
 node_modules/
 .wrangler/

@@ -8,7 +8,7 @@
 #   3. Hands out an enemy's loot when it is defeated (award_loot).
 #
 # The final boss is NOT in this file. Floor DUNGEON_FLOORS is
-# handled separately in dungeon.py (and later boss.py).
+# handled separately in dungeon.py, using boss.py.
 #
 # Throw numbers used in damage_multipliers:
 #   1 = Rock, 2 = Paper, 3 = Scissors
