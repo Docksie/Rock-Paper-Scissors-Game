@@ -2,6 +2,7 @@
 import random
 from collections import Counter
 from game_utils import Enemy
+from art import ENEMY_ART
 
 
 class FinalBoss(Enemy):
@@ -11,10 +12,11 @@ class FinalBoss(Enemy):
 
     def __init__(self):
         super().__init__(
-            name="Final Boss",
+            name="Python Pete",
             health=60,
             min_damage=2,
             max_damage=6,
+            art=ENEMY_ART["Python Pete"],
             is_boss=True
         )
 

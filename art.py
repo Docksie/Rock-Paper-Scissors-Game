@@ -95,6 +95,26 @@ SHARD_KNIGHT_ART = r"""
 """.strip("\n")
 
 
+# The final boss, guarding the Crown of the Three Hands.
+# His name is part of the drawing, so the banner is shown with it.
+PYTHON_PETE_ART = r"""
+~*~  P Y T H O N   P E T E  ~*~
+     _.-'======='-._
+   .'   ,       ,   '.
+  /    (@)     (@)    \
+ |        \___/        |
+ |      \ |vvv| /      |
+  \      \'---'/      /
+   '.     \   /     .'
+     '-._  \_/  _.-'
+    .-'~~~~~~~~~~~'-.
+   .' <><><>O<><><> '.
+  ( <><><><>O<><><><> )
+   '. <><><>O<><><> .'
+    '-.___________.-'
+""".strip("\n")
+
+
 # The enemy's name (exactly as it appears in enemies.py) mapped to
 # its drawing. enemies.py uses this when it builds an Enemy.
 ENEMY_ART = {
@@ -105,6 +125,7 @@ ENEMY_ART = {
     "Snip, the Scissor-Handed Tailor": SNIP_TAILOR_ART,
     "Origami Drake": ORIGAMI_DRAKE_ART,
     "Shard Knight": SHARD_KNIGHT_ART,
+    "Python Pete": PYTHON_PETE_ART,
 }
 
 
