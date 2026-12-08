@@ -28,7 +28,9 @@ class Player:
         self.rps_history = []
 
     def take_damage(self, dmg:int):
-        self.health -= dmg
+        # Health never drops below 0, so the game never shows
+        # a negative number when the player is defeated.
+        self.health = max(0, self.health - dmg)
 
     def refill_health(self):
         self.health = self.max_health
@@ -97,7 +99,8 @@ class Enemy:
         return random.randint(1,3)
 
     def take_damage(self, dmg:int):
-        self.health -= dmg
+        # Health never drops below 0.
+        self.health = max(0, self.health - dmg)
 
     def damage_multiplier(self, rps_choice:int):
         # Return this enemy's multiplier for one throw.

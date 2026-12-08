@@ -233,7 +233,9 @@ def handle_outcome(
                 print(f"{enemy.name} is weak to {RPS_MAP[player_throw]}!")
 
             # int() drops any fraction, so half of 9 damage is 4.
-            dmg_amount = int(dmg_amount * multiplier)
+            # max() makes sure a winning throw always deals at least
+            # 1 damage, even when a resisted hit would round down to 0.
+            dmg_amount = max(1, int(dmg_amount * multiplier))
 
         print(f"You deal {dmg_amount} damage to the enemy!")
 

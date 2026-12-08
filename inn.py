@@ -52,11 +52,11 @@ def rest(player: Player):
     while is_player_inning:
 
         # Ask the player whether they want to rest or leave.
-        player_inn_choice = input(INN_MESSAGE) # missing the Inn message 
+        player_inn_choice = input(INN_MESSAGE)
 
         # Validate the player's choice.
         while player_inn_choice not in VALID_INN_CHOICES:
-            player_inn_choice = input(INN_REPEAT_MESSAGE) # Missing the Inn message
+            player_inn_choice = input(INN_REPEAT_MESSAGE)
 
         # Choice "1" means the player wants to rest.
         if player_inn_choice == "1":
